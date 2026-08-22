@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdd-harness.local/schemas/feature.schema.json",
+  "title": "SDD Feature Context and Task DAG",
+  "type": "object",
+  "required": [
+    "feature_id",
+    "name",
+    "requirement_ids",
+    "acceptance_criteria_ids",
+    "business_rule_ids",
+    "design_refs",
+    "scope",
+    "out_of_scope",
+    "contracts",
+    "tasks"
+  ],
+  "properties": {
+    "feature_id": { "type": "string", "pattern": "^F[0-9]{3,}$" },
+    "name": { "type": "string", "minLength": 1 },
+    "requirement_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^REQ-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+      "uniqueItems": true
+    },
+    "acceptance_criteria_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^AC-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+      "uniqueItems": true
+    },
+    "business_rule_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^RULE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+      "uniqueItems": true
+    },
+    "design_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "scope": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "out_of_scope": { "type": "array", "items": { "type": "string" } },
+    "contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "design_ref"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^(?:API|EVT|DATA)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "kind": { "enum": ["API", "EVENT", "DATA"] },
+          "design_ref": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/task" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "task": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "description",
+        "depends_on",
+        "requirement_ids",
+        "acceptance_criteria_ids",
+        "design_refs",
+        "allowed_paths",
+        "verification",
+        "status"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^T(?:ASK-)?[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^T(?:ASK-)?[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "requirement_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^REQ-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "acceptance_criteria_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^AC-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "design_refs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "allowed_paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "build_required": { "enum": [true] },
+            "test_required": { "enum": [true] },
+            "required_kinds": {
+              "type": "array",
+              "items": { "enum": ["build", "test", "acceptance", "lint", "static-analysis", "security", "other"] },
+              "uniqueItems": true
+            },
+            "acceptance_criteria_ids": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^AC-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "status": { "enum": ["PENDING", "READY", "RUNNING", "DONE", "FAILED", "BLOCKED"] }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdd-harness.local/schemas/verification.schema.json",
+  "title": "SDD Verification Report",
+  "type": "object",
+  "required": ["metadata", "feature_id", "status", "requirements", "acceptance_criteria", "evidence"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["artifact_id", "version"],
+      "properties": {
+        "artifact_id": { "type": "string", "pattern": "^VERIFICATION-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "version": { "type": "string", "minLength": 1 },
+        "created_at": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "feature_id": { "type": "string", "pattern": "^F[0-9]{3,}$" },
+    "status": { "$ref": "#/$defs/status" },
+    "requirements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/coverage" }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/coverage" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidence" }
+    },
+    "issues": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/issue" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "status": { "enum": ["PASS", "FAIL", "BLOCKED", "INCOMPLETE"] },
+    "coverage": {
+      "type": "object",
+      "required": ["id", "covered_by", "tests", "evidence", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(?:REQ|AC)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "covered_by": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "tests": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^EVID-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "status": { "$ref": "#/$defs/status" }
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "kind", "command", "started_at", "ended_at", "exit_code"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^EVID-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "kind": { "enum": ["BUILD", "TEST", "LINT", "STATIC_ANALYSIS", "SECURITY", "ACCEPTANCE", "OTHER"] },
+        "command": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "started_at": { "type": "string" },
+        "ended_at": { "type": "string" },
+        "exit_code": { "type": "integer" },
+        "stdout_summary": { "type": "string" },
+        "stderr_summary": { "type": "string" },
+        "log_path": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "issue": {
+      "type": "object",
+      "required": ["code", "severity", "message", "related_ids"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^SDD-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "severity": { "enum": ["INFO", "WARNING", "ERROR"] },
+        "artifact_id": { "type": "string" },
+        "message": { "type": "string", "minLength": 1 },
+        "path": { "type": "string" },
+        "related_ids": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    }
+  }
+}
+

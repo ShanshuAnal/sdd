@@ -1,0 +1,20 @@
+[build-system]
+requires = []
+build-backend = "_build_backend"
+backend-path = ["."]
+
+[project]
+name = "sdd-harness"
+version = "1.0.0"
+description = "A deterministic Specification-Driven Development workflow harness for coding agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "SDD Harness contributors"}]
+dependencies = []
+
+[project.scripts]
+sdd = "sdd.cli:main"
+
+[tool.unittest]
+start-directory = "tests"

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdd-harness.local/schemas/system-spec.schema.json",
+  "title": "SDD System Specification",
+  "type": "object",
+  "required": [
+    "metadata",
+    "scope",
+    "actors",
+    "requirements",
+    "business_rules",
+    "state_machines",
+    "nfrs",
+    "acceptance_criteria",
+    "unknowns"
+  ],
+  "properties": {
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "scope": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "object", "minProperties": 1 }
+      ]
+    },
+    "actors": { "type": "array", "items": { "$ref": "#/$defs/actor" } },
+    "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } },
+    "business_rules": { "type": "array", "items": { "$ref": "#/$defs/businessRule" } },
+    "state_machines": { "type": "array", "items": { "$ref": "#/$defs/stateMachine" } },
+    "nfrs": { "type": "array", "items": { "$ref": "#/$defs/nfr" } },
+    "acceptance_criteria": { "type": "array", "items": { "$ref": "#/$defs/acceptanceCriterion" } },
+    "unknowns": { "type": "array", "items": { "$ref": "#/$defs/unknown" } },
+    "source_notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "required": ["artifact_id", "version"],
+      "properties": {
+        "artifact_id": { "type": "string", "pattern": "^SYSTEM-SPEC(?:-[A-Za-z0-9._-]+)?$" },
+        "version": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "actor": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^ROLE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "statement", "source_ids"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^REQ-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "statement": { "type": "string", "minLength": 1 },
+        "source_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(?:TASK|CMD|RULE)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "businessRule": {
+      "type": "object",
+      "required": ["id", "description"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^RULE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "description": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "stateMachine": {
+      "type": "object",
+      "required": ["id", "name", "states", "transitions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^STATE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/state" },
+          "uniqueItems": true
+        },
+        "transitions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transition" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "state": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^STATE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "transition": {
+      "type": "object",
+      "required": ["id", "from", "to", "trigger"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^TRANS-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "trigger": { "type": "string", "minLength": 1 },
+        "requirement_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^REQ-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "nfr": {
+      "type": "object",
+      "required": ["id", "statement"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^NFR-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "statement": { "type": "string", "minLength": 1 },
+        "measure": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "acceptanceCriterion": {
+      "type": "object",
+      "required": ["id", "requirement_ids", "given", "when", "then"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^AC-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "requirement_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^REQ-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "given": { "type": "string", "minLength": 1 },
+        "when": { "type": "string", "minLength": 1 },
+        "then": { "type": "string", "minLength": 1 },
+        "and": { "type": "array", "items": { "type": "string" } },
+        "rule_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^RULE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "unknown": {
+      "type": "object",
+      "required": ["id", "question", "blocking", "affects", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^UNK-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "question": { "type": "string", "minLength": 1 },
+        "blocking": { "type": "boolean" },
+        "affects": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(?:REQ|AC|NFR|STATE|TRANS|RULE)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "status": { "enum": ["OPEN", "RESOLVED"] }
+      },
+      "additionalProperties": true
+    }
+  }
+}

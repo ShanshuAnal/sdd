@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdd-harness.local/schemas/change.schema.json",
+  "title": "SDD Isolated Change",
+  "type": "object",
+  "required": ["requirement", "created_at", "status", "baseline_hashes", "unknowns"],
+  "anyOf": [
+    { "required": ["change_id"] },
+    { "required": ["id"] }
+  ],
+  "properties": {
+    "change_id": { "$ref": "#/$defs/changeId" },
+    "id": { "$ref": "#/$defs/changeId" },
+    "requirement": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string" },
+    "status": {
+      "enum": [
+        "CREATED",
+        "IMPACT_ANALYSIS",
+        "IMPACT_ANALYZED",
+        "MODEL_DRAFT",
+        "MODEL_APPROVED",
+        "SPEC_DRAFT",
+        "SPEC_APPROVED",
+        "DESIGN_DRAFT",
+        "DESIGN_APPROVED",
+        "PLANNED",
+        "IMPLEMENTING",
+        "VERIFIED",
+        "CONVERGED",
+        "APPROVED",
+        "MERGED",
+        "BLOCKED"
+      ]
+    },
+    "baseline_hashes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+    },
+    "impact": {
+      "type": "object",
+      "required": [
+        "activities",
+        "tasks",
+        "commands",
+        "rules",
+        "domain_objects",
+        "modules",
+        "requirements",
+        "acceptance_criteria",
+        "entities",
+        "responsibilities",
+        "apis",
+        "events",
+        "data",
+        "features",
+        "implementation_tasks",
+        "tests"
+      ],
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" },
+        "uniqueItems": true
+      }
+    },
+    "deltas": {
+      "type": "object",
+      "properties": {
+        "model": { "type": ["object", "null"] },
+        "spec": { "type": ["object", "null"] },
+        "design": { "type": ["object", "null"] },
+        "plan": { "type": ["object", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "blocking", "affects", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^UNK-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "question": { "type": "string", "minLength": 1 },
+          "blocking": { "type": "boolean" },
+          "affects": { "type": "array", "items": { "type": "string" } },
+          "status": { "enum": ["OPEN", "RESOLVED"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "properties": {
+        "approved_at": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "changeId": { "type": "string", "pattern": "^CHG-[A-Za-z0-9][A-Za-z0-9._-]*$" }
+  }
+}

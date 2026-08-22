@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sdd-harness.local/schemas/business-model.schema.json",
+  "title": "SDD Business Model",
+  "type": "object",
+  "required": [
+    "metadata",
+    "roles",
+    "activities",
+    "tasks",
+    "commands",
+    "rules",
+    "domain_objects",
+    "business_modules",
+    "unknowns"
+  ],
+  "properties": {
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "roles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/role" }
+    },
+    "activities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/activity" }
+    },
+    "tasks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/task" }
+    },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/command" }
+    },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "domain_objects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/domainObject" }
+    },
+    "business_modules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/businessModule" }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/unknown" }
+    },
+    "source_notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "required": ["artifact_id", "version"],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^BUSINESS-MODEL(?:-[A-Za-z0-9._-]+)?$"
+        },
+        "version": { "type": "string", "minLength": 1 },
+        "created_at": { "type": "string" },
+        "updated_at": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "role": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^ROLE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "activity": {
+      "type": "object",
+      "required": ["id", "name", "task_ids"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^ACT-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "task_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^TASK-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "task": {
+      "type": "object",
+      "required": ["id", "name", "activity_id", "role_ids"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^TASK-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "activity_id": { "type": "string", "pattern": "^ACT-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "role_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^ROLE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "command_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^CMD-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "command": {
+      "type": "object",
+      "required": ["id", "name", "task_id"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^CMD-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string", "pattern": "^TASK-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "rule_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^RULE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "category": {
+          "enum": ["VALIDATION", "DOMAIN_OPERATION", "EXTERNAL_BUSINESS_INTERACTION", "BUSINESS_PERSISTENCE", "DATA_CHANGE"]
+        }
+      },
+      "additionalProperties": true
+    },
+    "rule": {
+      "type": "object",
+      "required": ["id", "description", "source_ids"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^RULE-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "description": { "type": "string", "minLength": 1 },
+        "source_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(?:TASK|CMD)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "domainObject": {
+      "type": "object",
+      "required": ["id", "name", "source_ids"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^DOM-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "source_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(?:TASK|CMD|RULE)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "businessModule": {
+      "type": "object",
+      "required": ["id", "name", "domain_object_ids"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^MOD-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "domain_object_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^DOM-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "unknown": {
+      "type": "object",
+      "required": ["id", "question", "blocking", "affects", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^UNK-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+        "question": { "type": "string", "minLength": 1 },
+        "blocking": { "type": "boolean" },
+        "affects": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(?:ROLE|ACT|TASK|CMD|RULE|DOM|MOD)-[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          "uniqueItems": true
+        },
+        "status": { "enum": ["OPEN", "RESOLVED"] },
+        "resolution": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
